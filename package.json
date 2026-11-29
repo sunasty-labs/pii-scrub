@@ -1,6 +1,6 @@
 {
   "name": "pii-scrub",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency reversible PII tokenizer and scrubber for emails, IBANs (Mod-97), cards (Luhn), IPv4, phones, regional IDs, CSV, and JSON.",
   "type": "module",
   "main": "./dist/index.js",
@@ -25,13 +25,16 @@
   },
   "keywords": [
     "pii",
-    "redaction",
-    "privacy",
+    "pii-redaction",
     "gdpr",
+    "privacy",
     "anonymizer",
+    "tokenizer",
     "iban",
     "luhn",
     "sanitizer",
+    "typescript",
+    "zero-dependencies",
     "cli"
   ],
   "author": "Bastien Sulyan <contact@sunasty.com> (https://sunasty.com)",

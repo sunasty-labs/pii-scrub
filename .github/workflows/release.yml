@@ -1,0 +1,23 @@
+name: Release to npm (OIDC Provenance)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm test
+      - run: node -e "process.stdout.write('Contact alice@example.com')" | node bin/cli.js --stdin > /dev/null
+      - run: npm publish --provenance --access public
