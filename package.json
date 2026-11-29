@@ -1,0 +1,50 @@
+{
+  "name": "pii-scrub",
+  "version": "1.0.0",
+  "description": "Zero-dependency reversible PII tokenizer and scrubber for emails, IBANs (Mod-97), cards (Luhn), IPv4, phones, regional IDs, CSV, and JSON.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "pii-scrub": "bin/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "bin/cli.js",
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "pii",
+    "redaction",
+    "privacy",
+    "gdpr",
+    "anonymizer",
+    "iban",
+    "luhn",
+    "sanitizer",
+    "cli"
+  ],
+  "author": "Bastien Sulyan <contact@sunasty.com> (https://sunasty.com)",
+  "license": "MIT",
+  "homepage": "https://sunasty.com/pii-redactor/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sunasty-labs/pii-scrub.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sunasty-labs/pii-scrub/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

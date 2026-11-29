@@ -1,0 +1,36 @@
+{
+  "title": "sunasty-labs/pii-scrub: Zero-dependency Reversible PII Redactor & Sanitizer",
+  "description": "Zero-dependency reversible PII tokenizer and scrubber for emails, IBANs (Mod-97), cards (Luhn), IPv4, phones, regional IDs, CSV, and JSON.",
+  "creators": [
+    {
+      "name": "Sulyan, Bastien",
+      "affiliation": "Sunasty Labs"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "pii",
+    "redaction",
+    "privacy",
+    "gdpr",
+    "anonymizer",
+    "iban",
+    "luhn",
+    "sanitizer",
+    "cli"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://sunasty.com/pii-redactor/",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/sunasty-labs/pii-scrub",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    }
+  ],
+  "upload_type": "software"
+}

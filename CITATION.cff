@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: "Sulyan"
+    given-names: "Bastien"
+    affiliation: "Sunasty Labs"
+title: "pii-scrub"
+version: 1.0.0
+date-released: 2026-11-29
+url: "https://sunasty.com/pii-redactor/"
+repository-code: "https://github.com/sunasty-labs/pii-scrub"
+license: MIT
+keywords:
+  - "pii"
+  - "redaction"
+  - "privacy"
+  - "gdpr"
+  - "anonymizer"
+  - "iban"
+  - "luhn"
+  - "sanitizer"
+  - "cli"
