@@ -1,4 +1,4 @@
-name: Release to npm (OIDC Provenance)
+name: Release to npm and JSR (OIDC Provenance)
 
 on:
   release:
@@ -10,7 +10,29 @@ permissions:
   id-token: write
 
 jobs:
-  publish:
+  publish-jsr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify version parity
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+            const jsr = JSON.parse(fs.readFileSync('jsr.json', 'utf8')).version;
+            if (pkg !== jsr) throw new Error('Version mismatch: package.json=' + pkg + ' jsr.json=' + jsr);
+            const tag = process.env.GITHUB_REF_NAME || '';
+            if (process.env.GITHUB_EVENT_NAME === 'release' && tag !== 'v' + pkg) {
+              throw new Error('Tag mismatch: tag=' + tag + ' expected=v' + pkg);
+            }
+          "
+      - run: npm test
+      - run: npx --yes jsr publish
+
+  publish-npm:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,6 +40,18 @@ jobs:
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
+      - name: Verify version parity
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+            const jsr = JSON.parse(fs.readFileSync('jsr.json', 'utf8')).version;
+            if (pkg !== jsr) throw new Error('Version mismatch: package.json=' + pkg + ' jsr.json=' + jsr);
+            const tag = process.env.GITHUB_REF_NAME || '';
+            if (process.env.GITHUB_EVENT_NAME === 'release' && tag !== 'v' + pkg) {
+              throw new Error('Tag mismatch: tag=' + tag + ' expected=v' + pkg);
+            }
+          "
       - run: npm test
       - run: node -e "process.stdout.write('Contact alice@example.com')" | node bin/cli.js --stdin > /dev/null
       - run: npm publish --provenance --access public

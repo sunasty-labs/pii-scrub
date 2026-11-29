@@ -1,6 +1,6 @@
 {
   "name": "pii-scrub",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zero-dependency reversible PII tokenizer and scrubber for emails, IBANs (Mod-97), cards (Luhn), IPv4, phones, regional IDs, CSV, and JSON.",
   "type": "module",
   "main": "./dist/index.js",

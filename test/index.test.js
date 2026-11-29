@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
   PII_CATEGORIES,
+  PII_MAX_TEXT_BYTES,
   PII_PATTERN_SOURCES,
   REGIONAL_ID_KINDS,
   detectRegionalIds,
@@ -71,4 +72,25 @@ test('CLI scrubs text from stdin in JSON mode', () => {
   const parsed = JSON.parse(out);
   assert.equal(parsed.redactedText, 'Reach [EMAIL_1] asap');
   assert.equal(parsed.countsByCategory.EMAIL, 1);
+});
+
+test('customTerms round-trip through restorePiiTokens and enforces PII_MAX_TEXT_BYTES', () => {
+  const res = redactPiiText('Secret client Acme Corp signed NDA.', { customTerms: ['Acme Corp'] });
+  assert.match(res.redactedText, /\[TERM_1\]/);
+  assert.equal(restorePiiTokens(res.redactedText, res.tokenMap), 'Secret client Acme Corp signed NDA.');
+
+  const oversized = 'a'.repeat(PII_MAX_TEXT_BYTES + 1);
+  assert.throws(() => redactPiiText(oversized), RangeError);
+  assert.throws(() => redactStructuredDataPii(oversized, 'csv'), RangeError);
+});
+
+test('CLI rejects invalid --format values', () => {
+  assert.throws(
+    () => execFileSync(process.execPath, ['bin/cli.js', '--stdin', '--format', 'xml'], {
+      input: 'alice@example.com',
+      encoding: 'utf8',
+      stdio: 'pipe',
+    }),
+    (err) => err.status === 1 && /Invalid --format/.test(String(err.stderr)),
+  );
 });

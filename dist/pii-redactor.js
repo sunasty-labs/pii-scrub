@@ -10,6 +10,7 @@
 import { escapeCsvField, stepCsvQuoteState } from './internal/csv.js';
 import { PII_PATTERN_SOURCES, isValidIbanMod97, isValidIpv4Address, isValidLuhn, maskSensitiveString, validateCaSin, validateDeSteuerId, validateEsDniNie, } from './internal/pii-patterns.js';
 export { isValidIbanMod97, isValidIpv4Address, isValidLuhn, validateCaSin, validateDeSteuerId, validateEsDniNie, };
+/** Ordered list of all built-in PII detection categories. */
 export const PII_CATEGORIES = [
     'EMAIL',
     'IBAN',
@@ -20,6 +21,12 @@ export const PII_CATEGORIES = [
 ];
 /** Maximum text payload size accepted in-browser (10 MB). */
 export const PII_MAX_TEXT_BYTES = 10 * 1024 * 1024;
+function assertTextWithinMaxBytes(text) {
+    if (new TextEncoder().encode(text).byteLength > PII_MAX_TEXT_BYTES) {
+        throw new RangeError(`Input exceeds PII_MAX_TEXT_BYTES (${PII_MAX_TEXT_BYTES} bytes).`);
+    }
+}
+/** Ordered list of all supported regional government identifier kinds. */
 export const REGIONAL_ID_KINDS = [
     'FR_NIR',
     'UK_NINO',
@@ -27,6 +34,7 @@ export const REGIONAL_ID_KINDS = [
     'DE_STEUER_ID',
     'CA_SIN',
 ];
+/** Masks an identifier string leaving only the trailing 3 characters visible. */
 export function maskIdValue(val) {
     return maskSensitiveString(val, 3);
 }
@@ -224,6 +232,7 @@ function createPiiSession(options = {}) {
  * consistent numbered tokens (`[EMAIL_1]`, `[IBAN_1]`, etc.) or `[REDACTED]`.
  */
 export function redactPiiText(text, options = {}) {
+    assertTextWithinMaxBytes(text);
     const session = createPiiSession(options);
     const redactedText = session.redactText(text);
     return {
@@ -235,11 +244,11 @@ export function redactPiiText(text, options = {}) {
     };
 }
 /**
- * Restores numbered PII tokens (`[EMAIL_1]`, `[IBAN_1]`, `[FIELD_1]`, etc.) in `text`
+ * Restores numbered PII tokens (`[EMAIL_1]`, `[IBAN_1]`, `[FIELD_1]`, `[TERM_1]`, etc.) in `text`
  * back to their original cleartext values using `tokenMap`.
  */
 export function restorePiiTokens(text, tokenMap) {
-    return text.replace(/\[(?:EMAIL|IBAN|CARD|IPV4|PHONE|SSN|FIELD)_\d+\]/g, (token) => Object.prototype.hasOwnProperty.call(tokenMap, token) ? tokenMap[token] : token);
+    return text.replace(/\[(?:EMAIL|IBAN|CARD|IPV4|PHONE|SSN|FIELD|TERM)_\d+\]/g, (token) => Object.prototype.hasOwnProperty.call(tokenMap, token) ? tokenMap[token] : token);
 }
 function scanRegionalIdRegex(text, regex, kind, matches, validator) {
     regex.lastIndex = 0;
@@ -469,6 +478,7 @@ function redactCsvPii(content, options) {
  * maintaining a single deduplicated token map across the entire document.
  */
 export function redactStructuredDataPii(content, format, options) {
+    assertTextWithinMaxBytes(content);
     return format === 'json' ? redactJsonPii(content, options) : redactCsvPii(content, options);
 }
 function safeFiniteCoord(val, fallback) {

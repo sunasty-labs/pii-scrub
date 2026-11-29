@@ -5,7 +5,7 @@ authors:
     given-names: "Bastien"
     affiliation: "Sunasty Labs"
 title: "pii-scrub"
-version: 1.0.0
+version: 1.0.2
 date-released: 2026-11-29
 url: "https://sunasty.com/pii-redactor/"
 repository-code: "https://github.com/sunasty-labs/pii-scrub"

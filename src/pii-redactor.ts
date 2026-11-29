@@ -29,8 +29,10 @@ export {
   validateEsDniNie,
 };
 
+/** Supported built-in personally identifiable information categories. */
 export type PiiCategory = 'EMAIL' | 'IBAN' | 'CARD' | 'IPV4' | 'PHONE' | 'SSN';
 
+/** Ordered list of all built-in PII detection categories. */
 export const PII_CATEGORIES: readonly PiiCategory[] = [
   'EMAIL',
   'IBAN',
@@ -40,11 +42,19 @@ export const PII_CATEGORIES: readonly PiiCategory[] = [
   'SSN',
 ];
 
+/** Masking output mode: reversible numbered tokens or fixed `[REDACTED]` markers. */
 export type PiiMaskStyle = 'token' | 'redacted';
 
 /** Maximum text payload size accepted in-browser (10 MB). */
 export const PII_MAX_TEXT_BYTES = 10 * 1024 * 1024;
 
+function assertTextWithinMaxBytes(text: string): void {
+  if (new TextEncoder().encode(text).byteLength > PII_MAX_TEXT_BYTES) {
+    throw new RangeError(`Input exceeds PII_MAX_TEXT_BYTES (${PII_MAX_TEXT_BYTES} bytes).`);
+  }
+}
+
+/** Configuration options for text and structured PII redaction. */
 export interface PiiRedactionOptions {
   /** Which PII categories to detect. Defaults to all `PII_CATEGORIES`. */
   categories?: readonly PiiCategory[];
@@ -54,6 +64,7 @@ export interface PiiRedactionOptions {
   customTerms?: readonly string[];
 }
 
+/** Deduplicated token audit entry recorded during a redaction session. */
 export interface PiiTokenEntry {
   token: string;
   category: PiiCategory;
@@ -61,6 +72,7 @@ export interface PiiTokenEntry {
   count: number;
 }
 
+/** Output returned by {@link redactPiiText}. */
 export interface PiiRedactionResult {
   redactedText: string;
   tokenMap: Record<string, string>;
@@ -71,8 +83,10 @@ export interface PiiRedactionResult {
 
 // Regional Government IDs & SSNs
 
+/** Supported checksum-validated regional government identifier kinds. */
 export type RegionalIdKind = 'FR_NIR' | 'UK_NINO' | 'ES_DNI' | 'DE_STEUER_ID' | 'CA_SIN';
 
+/** Ordered list of all supported regional government identifier kinds. */
 export const REGIONAL_ID_KINDS: readonly RegionalIdKind[] = [
   'FR_NIR',
   'UK_NINO',
@@ -81,6 +95,7 @@ export const REGIONAL_ID_KINDS: readonly RegionalIdKind[] = [
   'CA_SIN',
 ];
 
+/** Regional identifier detection match with partially masked display form and offsets. */
 export interface RegionalIdMatch {
   kind: RegionalIdKind;
   match: string;
@@ -89,6 +104,7 @@ export interface RegionalIdMatch {
   end: number;
 }
 
+/** Masks an identifier string leaving only the trailing 3 characters visible. */
 export function maskIdValue(val: string): string {
   return maskSensitiveString(val, 3);
 }
@@ -360,6 +376,7 @@ export function redactPiiText(
   text: string,
   options: PiiRedactionOptions = {},
 ): PiiRedactionResult {
+  assertTextWithinMaxBytes(text);
   const session = createPiiSession(options);
   const redactedText = session.redactText(text);
   return {
@@ -372,14 +389,14 @@ export function redactPiiText(
 }
 
 /**
- * Restores numbered PII tokens (`[EMAIL_1]`, `[IBAN_1]`, `[FIELD_1]`, etc.) in `text`
+ * Restores numbered PII tokens (`[EMAIL_1]`, `[IBAN_1]`, `[FIELD_1]`, `[TERM_1]`, etc.) in `text`
  * back to their original cleartext values using `tokenMap`.
  */
 export function restorePiiTokens(
   text: string,
   tokenMap: Readonly<Record<string, string>>,
 ): string {
-  return text.replace(/\[(?:EMAIL|IBAN|CARD|IPV4|PHONE|SSN|FIELD)_\d+\]/g, (token) =>
+  return text.replace(/\[(?:EMAIL|IBAN|CARD|IPV4|PHONE|SSN|FIELD|TERM)_\d+\]/g, (token) =>
     Object.prototype.hasOwnProperty.call(tokenMap, token) ? tokenMap[token]! : token,
   );
 }
@@ -448,6 +465,7 @@ export function detectRegionalIds(
 
 // Structured CSV / JSON PII Redactor
 
+/** Output returned by {@link redactStructuredDataPii}. */
 export interface StructuredPiiResult {
   redacted: string;
   totalRedactions: number;
@@ -660,11 +678,13 @@ export function redactStructuredDataPii(
   format: 'json' | 'csv',
   options?: PiiRedactionOptions & { sensitiveFields?: readonly string[] },
 ): StructuredPiiResult {
+  assertTextWithinMaxBytes(content);
   return format === 'json' ? redactJsonPii(content, options) : redactCsvPii(content, options);
 }
 
 // Bounding Box Mask Helper
 
+/** Rectangular region coordinates inside an image or page. */
 export interface BoundingBox {
   x: number;
   y: number;
@@ -672,6 +692,7 @@ export interface BoundingBox {
   height: number;
 }
 
+/** Clamped rectangular coordinates annotated with whether any bound was adjusted. */
 export interface ClampedBoundingBox extends BoundingBox {
   clamped: boolean;
 }

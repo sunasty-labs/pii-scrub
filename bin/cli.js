@@ -39,7 +39,7 @@ if (args.length === 0 || args.includes('-h') || args.includes('--help')) {
 const input = args.includes('--stdin') || args.includes('-')
   ? fs.readFileSync(0, 'utf8')
   : (() => {
-      const f = args.find((a) => !a.startsWith('-') && args[args.indexOf(a) - 1] !== '--style' && args[args.indexOf(a) - 1] !== '--format' && args[args.indexOf(a) - 1] !== '--categories');
+      const f = args.find((a, idx) => !a.startsWith('-') && args[idx - 1] !== '--style' && args[idx - 1] !== '--format' && args[idx - 1] !== '--categories');
       if (!f) {
         printHelp();
         process.exit(1);
@@ -49,6 +49,10 @@ const input = args.includes('--stdin') || args.includes('-')
 
 const maskStyle = getFlagValue(args, '--style') === 'redacted' ? 'redacted' : 'token';
 const format = getFlagValue(args, '--format') || 'text';
+if (format !== 'text' && format !== 'json' && format !== 'csv') {
+  process.stderr.write(`Invalid --format value '${format}'. Expected text, json, or csv.\n`);
+  process.exit(1);
+}
 const catsRaw = getFlagValue(args, '--categories');
 const categories = catsRaw
   ? catsRaw.split(',').map((s) => s.trim().toUpperCase()).filter((s) => PII_CATEGORIES.includes(s))

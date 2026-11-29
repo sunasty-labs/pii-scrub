@@ -1,13 +1,13 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "pii-scrub",
-  "description": "Zero-dependency reversible PII tokenizer and GDPR redactor for emails, IBANs (Mod-97), cards (Luhn), IPv4, phones, regional IDs, CSV, and JSON.",
+  "description": "Zero-dependency reversible PII tokenizer and scrubber for emails, IBANs (Mod-97), cards (Luhn), IPv4, phones, regional IDs, CSV, and JSON.",
   "excludeFolders": ["src", "test", "tests", "dist", "coverage", "node_modules", ".github", "skills"],
   "excludeFiles": ["CHANGELOG.md", "LICENSE", "LICENSE.md", "SECURITY.md", "SKILL.md"],
   "rules": [
-    "Use named ESM imports from 'pii-scrub'; CommonJS require() is not supported.",
-    "Use redactPiiText(text, options) and restorePiiTokens(redacted, result.tokenMap) for deterministic in-memory reversible tokenization.",
-    "Use redactStructuredDataPii(content, 'json' | 'csv', options) instead of regex replacement on CSV or JSON payloads.",
-    "Performs pattern and checksum matching only (Mod-97, Luhn, national IDs); does not run ML named-entity recognition or network calls."
+    "Install via npm ('pii-scrub') or JSR ('@sunasty/pii-redactor') using named ESM imports only; CommonJS require() is not supported.",
+    "Use redactPiiText(text, options) and restorePiiTokens(redacted, result.tokenMap) for deterministic in-memory reversible tokenization; pass customTerms (not customPatterns) for literal names/terms.",
+    "Use redactStructuredDataPii(content, 'json' | 'csv', { sensitiveFields }) and read result.redacted (not result.redactedContent); both functions throw RangeError above PII_MAX_TEXT_BYTES.",
+    "Performs pattern and checksum matching only (Mod-97, Luhn, national IDs); CLI stdin requires explicit '--stdin' or '-' flag."
   ]
 }
