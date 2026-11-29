@@ -1,6 +1,14 @@
 {
   "name": "@sunasty/pii-redactor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
-  "exports": "./src/index.ts"
+  "exports": "./src/index.ts",
+  "publish": {
+    "include": [
+      "LICENSE",
+      "README.md",
+      "jsr.json",
+      "src/**/*.ts"
+    ]
+  }
 }
