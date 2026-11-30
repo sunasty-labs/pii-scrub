@@ -21,6 +21,7 @@
     "README.md"
   ],
   "scripts": {
+    "build": "tsc -p tsconfig.json",
     "test": "node --test test/*.test.js"
   },
   "keywords": [
@@ -49,5 +50,8 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
   }
 }
