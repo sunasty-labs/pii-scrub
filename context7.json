@@ -1,9 +1,26 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/sunasty-labs/pii-scrub",
+  "public_key": "pk_U16dvabCnp1AOHnOlbmeM",
   "projectTitle": "pii-scrub",
   "description": "Zero-dependency reversible PII tokenizer and scrubber for emails, IBANs (Mod-97), cards (Luhn), IPv4, phones, regional IDs, CSV, and JSON.",
-  "excludeFolders": ["src", "test", "tests", "dist", "coverage", "node_modules", ".github", "skills"],
-  "excludeFiles": ["CHANGELOG.md", "LICENSE", "LICENSE.md", "SECURITY.md", "SKILL.md"],
+  "excludeFolders": [
+    "src",
+    "test",
+    "tests",
+    "dist",
+    "coverage",
+    "node_modules",
+    ".github",
+    "skills"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "LICENSE.md",
+    "SECURITY.md",
+    "SKILL.md"
+  ],
   "rules": [
     "Install via npm ('pii-scrub') or JSR ('@sunasty/pii-redactor') using named ESM imports only; CommonJS require() is not supported.",
     "Use redactPiiText(text, options) and restorePiiTokens(redacted, result.tokenMap) for deterministic in-memory reversible tokenization; pass customTerms (not customPatterns) for literal names/terms.",
